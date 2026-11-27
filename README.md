@@ -217,17 +217,3 @@ Detailed reports:
 <p align="center">
   <img src="doc/misc/programming_with_urvFlash.jpeg" alt="Programming MicroRV32 using urvFlash" width="760" />
 </p>
-
-## License and acknowledgements
-
-This project is distributed under the [Apache License 2.0](LICENSE). Refer to [`NOTICE`](NOTICE) for the applicable copyright and attribution information.
-
-MicroRV32 is derived from the open-source **Pequeno R5 (PQR5)** RISC-V core created by **Mitu Raj (Chipmunk Logic™)** and released under Apache-2.0. This derivative renames, reorganizes, and documents that project. The original copyright and attribution notices are retained in `NOTICE` and in source-file headers, as required by the license; the modification is also recorded in `NOTICE`.
-
-Some bundled images and the PDF user guide may continue to display the original project name. Pequeno and Chipmunk Logic are not endorsing this derivative project.
-
-CoreMark® is a registered trademark of EEMBC.
-
----
-
-**README maintained and customized by SharanyaS.** Please preserve all upstream notices and license terms when redistributing or modifying the project.
