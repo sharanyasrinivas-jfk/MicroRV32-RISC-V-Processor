@@ -1,0 +1,79 @@
+############################## COMMON ###############################
+./src/common/areset_sync.sv
+./src/common/cdc_sync.sv
+./src/common/urv_core_pkg.sv
+./src/common/urv_subsystem_pkg.sv
+
+############################### UART IP #############################
+./src/common/uart_ip/baud_gen.sv
+./src/common/uart_ip/uart_rx.sv
+./src/common/uart_ip/uart_tx.sv
+./src/common/uart_ip/uart_top.sv
+
+
+############################## MEMORY ###############################
+# IMEM
+./src/memory/iram.sv
+./src/memory/imem_top.sv
+
+# DMEM
+./src/memory/dram_b0.sv
+./src/memory/dram_b1.sv
+./src/memory/dram_b2.sv
+./src/memory/dram_b3.sv
+./src/memory/dram_4x8.sv
+./src/memory/dmem_top.sv
+
+
+############################## CORE #################################
+# FU & BRANCH PREDICTORS
+./src/core/call_stack.sv
+./src/core/ras_predictor.sv
+./src/core/bhistory_table.sv
+./src/core/urvGshare_bpredictor.sv
+./src/core/static_bpredictor.sv
+./src/core/fetch_unit.sv
+
+# OPERAND FORWARD
+./src/core/opfwd_control.sv
+
+# REGFILE & DU
+./src/core/rf_rdctl.sv
+./src/core/bram_dp_r2w1.sv
+./src/core/regfile.sv
+./src/core/decode_unit.sv
+
+# EXU
+./src/core/exu_branch_unit.sv
+./src/core/alu.sv
+./src/core/loadstore_unit.sv
+
+# MULT/DIV
+./src/core/MultDiv/dsp_multiplier_x32.sv
+./src/core/MultDiv/booth_multiplier_x32r4.sv
+./src/core/MultDiv/urvMultiplier_top.sv
+./src/core/MultDiv/nrestore_divider_x32r2.sv
+./src/core/MultDiv/urvDivider_top.sv
+./src/core/MultDiv/urvMultDiv_top.sv
+
+./src/core/execution_unit.sv
+
+# MACCU
+./src/core/memory_access_unit.sv
+
+# WBU
+./src/core/writeback_unit.sv
+
+
+############################## CORE TOP #############################
+./src/core/urv_core_top.sv
+
+
+############################## SUBSYSTEM COMPONENTS #################
+./src/subsystem/reset_ctl.sv
+./src/subsystem/loader/loader.sv
+./src/subsystem/dbgUART/uarttx_addrmap.sv
+
+
+############################## SUBSYSTEM TOP ########################
+./src/subsystem/urv_subsystem_top.sv

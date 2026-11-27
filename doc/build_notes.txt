@@ -1,0 +1,259 @@
+########################################################################################################
+##   _______   _                      __     __             _    
+##  / ___/ /  (_)__  __ _  __ _____  / /__  / /  ___  ___ _(_)___ TM
+## / /__/ _ \/ / _ \/  ' \/ // / _ \/  '_/ / /__/ _ \/ _ `/ / __/          //  O P E N - S O U R C E //
+## \___/_//_/_/ .__/_/_/_/\_,_/_//_/_/\_\ /____/\___/\_, /_/\__/              
+##           /_/                                    /___/                          chipmunklogic.com
+########################################################################################################
++------------------------------------------------------------------------------------------------------+
+|   BUILD, COMPILE, SIMULATE, SYNTHESIS NOTES                                                          |
++------------------------------------------------------------------------------------------------------+
+|   The MicroRV32 (URV) database includes a comprehensive Makefile-based toolchain for end-to-end
+|   build automation and flow control. 
+|
+|   This ecosystem lets you-
+|   1) Configure the MicroRV32 CPU and subsystem using Configurator tool.
+|      Run the command "make configurator" to launch this menu-driven, interactive configurator
+|   2) Build example Assembly/C programs and compile it with the subsystem for simulation/synthesis.
+|   3) Build benchmark programs and compile it with subsystem for simulation/synthesis.
+|   4) Run regressions to check sanity.
+|   5) Flash program binaries on-the-fly thru UART with urvFlash tool.
+|
+|   REQUIREMENTS/DEPENDENCIES
+|   =========================
+|   1) Linux OS or Windows OS with bash shell emulator like MSYS/GitBash
+|   2) GNU Make utility 
+|   3) TCL support
+|   4) Python support, atleast 3.9
+|   5) RISC-V GCC (14.2.0 tested, newlib)
+|   6) Compilation & Simulation flow is compatible with latest ModelSim/QuestaSim
+|   7) Synthesis, Implementation, & Bitfile generation flow is compatible with Xilinx Vivado
+|   8) URV tool suite: urvasm (Assembler), urvFlash (Flasher), helper scripts
+|
+|   >>>>>  SUPER USER TIP: Use Configurator to configure the CPU & Subsystem easily!  <<<<<<<
+|
+|   STEPS to build a sample URV SUBSYSTEM with Firmware
+|   ====================================================
+|   1) Compile any ASM program in assembler/example_programs using urvasm assembler:
+|      >> make asm2bin ASM=01_test_regfile.s ASMF=<>
+|
+|      TIP: Run make listasm to get a list of example ASM programs available
+|
+|      This will generate the binaries (raw & ASCII hex text) in assembler/
+|
+|   2) Generate IRAM and DRAM which is initialized on power-on (compatible with FPGAs) with binaries from (1):
+|      >> make genram ISZ=8192 DSZ=4096 OFT=<>
+|   
+|      The above example will generate a synthesisable IRAM & DRAM model of 8kB and 4kB, with first instruction 
+|      copied at address: 0x0000_0000 ... All memory files are generated in src/memory
+|
+|      NOTE: If you are compiling a non-relocatable binary:
+|            -- The .org of text/data sections in the program must be = base address of IRAM, DRAM in the subsystem = 0x0000_0000
+|            -- OFT must be 0.
+|            -- PC_INIT must be configured = .org of text section = 0x0
+|            If you are compiling a relocatable binary (with ASMF=-pcrel):
+|            -- The .org of text/data sections in the program must be = base address of IRAM, DRAM in the subsystem = 0x0000_0000
+|            -- OFT can be configured. The IRAM, DRAM binaries are copied starting from this offset address
+|            -- PC_INIT must be configured = OFT
+|            By default, Makefile generates relocatable binary code with ASMF=-pcrel
+|
+|   3) Configure URV Core and Subsystem macros in src/include/ for RTL elaboration & simulation
+|   
+|   4) Compile URV Core and Subsystem with the generated memories, IRAM and DRAM:
+|      >> make compile
+|
+|   5) The processes in (1, 2, 4) can also be combined by running "build":
+|      >> make build ASM=01_test_regfile.s ISZ=8192 DSZ=4096 OFT=<>
+|
+|   6) Configure scripts/run.do if reqd for simulation specific commands
+|
+|   7) Run URV Subsystem simulation with firmware:
+|      >> make sim GUI=<>
+|     
+|      Find all simulation dumps in dump/
+|      Find all logs in sim/
+|
+|   8) To configure the subsystem for synthesis, SYNTH macros should be set before compilation
+|      and synthesis. 
+|
+|      NOTE: SYNTH macros disable simulation-only constructs.
+|
+|   9) Steps for synthesis and programming bitfile with Vivado for Xilinx FPGAs
+|      a) Build the synth setup in Vivado:
+|         >> make build_synth
+|         This will generate synth folder with all necessary source files, scripts etc
+|      b) Make target-specific changes to the spawned RTL source files in synth/rtl_src if required
+|         This includes setting SYNTH MACROs, test env & design MACROs, configure I/O ports etc
+|      c) Create a top-level XDC constraints file for the design in synth/xdc/
+|      d) Configure the TCL scripts in synth/ if required for synth and bitfile programming specific options...
+|      e) Run synthesis:
+|         >> make_synth
+|         This will run synthesis + implementation + generation of bitfile
+|      f) Verify all the outputs, reports & logs in synth/*_outputs, check errors/warnings, if any
+|      g) Burn the bitfile to the target FPGA:
+|         >> make burn
+|      h) The subsystem should boot from the Initialized RAMs
+|
+|  10) Steps to flash the program binary to target
+|      a) Make sure that the URV subsystem is synthesised and implemented with Loader
+|      b) Generate the bitstream and send to the target
+|      c) Invoke urvFlash to flash the program binary by running: 
+|         ?? make flash
+|         Go through doc/Programming_MicroRV32_with_urvFlash.pdf for more details
+|
+|
+|   Running Regressions in the CPU
+|   ===============================
+|   Running regressions checks the sanity and validate the functionality of the URV subsystem built.
+|   This will execute all the example assembly programs and dump the results in dump/regress_run_dump.
+|   The dump is then compared with the golden reference and the results are published at the end.
+|
+|   Following configuration should be set before running regression.
+|
+|   URV subsystem macros:
+|      . BENCHMARK  = Disable
+|      . IRAM_SIZE  = 1024
+|      . DRAM_SIZE  = 1024
+|      . SUBSYS_DBG = Enable
+|      . MEM_DBG    = Enable
+|      . SIMLIMIT   = Enable
+|   CPU core macros:
+|      . PC_INIT           = 32'h00000000
+|      . REGFILE_DUMP      = 1
+|      . SIMLIMIT          = Enable
+|      . SIMEXIT_INSTR_END = Enable
+|
+|   Run regression:
+|   >> make regress
+|
+|
+|   Building CoreMark® CPU Benchmark
+|   ================================
+|   Steps to compile CoreMark and build the MicroRV32 subsystem with the CoreMark binaries 
+|   initialized on RAMs.
+|
+|   STEPS
+|   -----
+|   1) Configure the test parameters and environment in coremark/Makefile.
+|      . ITERATIONS     = <no. of CoreMark iterations to be performed>
+|      . CLOCKS_PER_SEC = <Core clock speed>
+|
+|   2) Configure coremark/linker.ld
+|      . IRAM ORIGIN = 0x00000000
+|      . IRAM LENGTH = <IRAM size>, min. 32 kB
+|      . DRAM ORIGIN = 0x80000000
+|      . DRAM LENGTH = <DRAM size>, min. 8 kB
+|
+|   3) Configure the URV subsystem macros:
+|      . BENCHMARK     = Enable
+|      . DBGUART       = Enable
+|      . DBGUART_BRATE = <Targetted baudrate>
+|      . FCLK          = CLOCKS_PER_SEC
+|      . IRAM_SIZE     = <IRAM size>, min. 32 kB
+|      . DRAM_SIZE     = <DRAM size>, min. 32 kB
+|      . SUBSYS_DBG    = Enable if RTL simulation is required	
+|
+|   4) Configure CPU core macros:
+|      . PC_INIT           = 0x00000000
+|      . SIMEXIT_INSTR_END = Enable if you require RTL simulation with exit on END
+|
+|   5) Build CoreMark: make coremark ISZ=<IRAM size> DSZ=<DRAM size> 
+|
+|   6) After successful compilation, the design can be simulated or synthesised for on-board. 
+|      At the end of the execution of all iterations of CoreMark, a benchmark report is generated,
+|      which is serially sent through the Debug UART. Serial terminal is required to view this report.
+|
+|      Serial terminal app is already available in this repo:
+|      scripts/opserial.sh
+|
+|      NOTE: simulation of Benchmark programs can be very slow and produces no dump.
+|
+|
+|   Building Dhrystone CPU Benchmark
+|   ================================
+|   Steps to compile Dhrystone and build the MicroRV32 subsystem with the Dhrystone binaries 
+|   initialized on RAMs.
+|
+|   STEPS
+|   -----
+|   1) Configure the test parameters and environment in dhrystone/Makefile.
+|      . ITERATIONS     = <no. of Dhrystone runs to be performed>
+|      . CLOCKS_PER_SEC = <Core clock speed>
+|
+|   2) Configure dhrystone/linker.ld.
+|      . IRAM ORIGIN = 0x00000000
+|      . IRAM LENGTH = <IRAM size>, min. 32 kB
+|      . DRAM ORIGIN = 0x80000000
+|      . DRAM LENGTH = <DRAM size>, min. 32 kB
+|
+|   3) Configure the URV subsystem macros:
+|      . BENCHMARK     = Enable
+|      . DBGUART       = Enable
+|      . DBGUART_BRATE = <Targetted baudrate>
+|      . FCLK          = CLOCKS_PER_SEC
+|      . IRAM_SIZE     = <IRAM size>, min. 32 kB
+|      . DRAM_SIZE     = <DRAM size>, min. 32 kB
+|      . SUBSYS_DBG    = Enable if RTL simulation is required	
+|
+|   4) Configure CPU core macros:
+|      . PC_INIT           = 0x00000000
+|      . SIMEXIT_INSTR_END = Enable if you require RTL simulation with exit on END
+|
+|   5) Build Dhrystone: make dhrystone ISZ=<IRAM size> DSZ=<DRAM size> 
+|
+|   6) After successful compilation, the design can be simulated or synthesised for on-board. 
+|      At the end of the execution of all iterative runs of Dhrystone, a benchmark report is generated,
+|      which is serially sent through the Debug UART. Serial terminal is required to view this report.
+|
+|      Serial terminal app is already available in this repo:
+|      scripts/opserial.sh
+|
+|      NOTE: simulation of Benchmark programs can be very slow and produces no dump.
+|
+|
+|   Building RISC-V Test Programs
+|   ==============================
+|   Steps to compile Standard RISC-V Test Programs by riscv.org and build the MicroRV32 subsystem 
+|   with the the binaries initialized on RAMs.
+|
+|   STEPS
+|   -----
+|   1) Configure the test parameters and environment in riscv_tests/<pgm>/Makefile.
+|      . CLOCKS_PER_SEC = <Core clock speed>
+|
+|   2) Configure riscv_tests/<pgm>/linker.ld.
+|      . IRAM ORIGIN = 0x00000000
+|      . IRAM LENGTH = <IRAM size>, min. 16 kB
+|      . DRAM ORIGIN = 0x80000000
+|      . DRAM LENGTH = <DRAM size>, min. 16 kB (assumes data set <= 1024)
+|
+|   3) Configure the URV subsystem macros:
+|      . BENCHMARK     = Enable
+|      . DBGUART       = Enable
+|      . DBGUART_BRATE = <Targetted baudrate>
+|      . FCLK          = CLOCKS_PER_SEC
+|      . IRAM_SIZE     = <IRAM size>, min. 16 kB
+|      . DRAM_SIZE     = <DRAM size>, min. 16 kB (assumes data set <= 1024)
+|      . SUBSYS_DBG    = Enable if RTL simulation is required	
+|
+|   4) Configure CPU core macros:
+|      . PC_INIT           = 0x00000000
+|      . SIMEXIT_INSTR_END = Enable if you require RTL simulation with exit on END
+|
+|   5) Build the test program: make rvtest ISZ=<IRAM size> DSZ=<DRAM size> 
+|
+|   6) After successful compilation, the design can be simulated or synthesised for on-board. 
+|      At the end of the execution, the test result is generated,
+|      which is serially sent through the Debug UART. Serial terminal is required to view this result.
+|
+|      Serial terminal app is already available in this repo:
+|      scripts/opserial.sh
+|
+|      NOTE: simulation of these test programs can be slow and produces no dump.
+|
+|
+|   NOTE: run "make help" to understand the full list of Makefile recipes & parameters
+|
++------------------------------------------------------------------------------------------------------+
+|  C H I P M U N K   L O G I C  ™                                                   chipmunklogic.com  |  
++------------------------------------------------------------------------------------------------------+
