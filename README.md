@@ -5,10 +5,6 @@ MicroRV32 is a compact, configurable, five-stage, in-order, single-issue RISC-V 
 **RTL module/file prefix:** `urv`  
 **Project documentation maintained and customized by:** `SharanyaS`
 
-<p align="center">
-  <img src="doc/misc/microrv32.jpg" alt="MicroRV32 processor" width="420" />
-</p>
-
 ## Contents
 
 - [Overview and key features](#overview-and-key-features)
