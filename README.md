@@ -1,16 +1,18 @@
-# MicroRV32 — RV32IM RISC-V CPU Core
+# MicroRV32 — RV32IM RISC-V Processor Core
 
-**MicroRV32** (RTL file and module prefix: `urv`) is a compact, configurable, five-stage, in-order, single-issue RISC-V processor implementing the **RV32IM** instruction set. It is written in synthesizable SystemVerilog and is designed to provide a practical balance between hardware area and execution performance across FPGA and ASIC implementation flows.
+MicroRV32 is a compact, configurable, five-stage, in-order, single-issue RISC-V processor implementing the **RV32IM** instruction set. The design is written in synthesizable SystemVerilog and targets FPGA and ASIC implementation flows, with configurable options that balance hardware utilization and execution performance.
 
-**Project documentation maintained/customized by:** `SharanyaS`
+**RTL module/file prefix:** `urv`  
+**Project documentation maintained and customized by:** `SharanyaS`
 
 <p align="center">
-  <img src="doc/misc/microrv32.jpg" alt="MicroRV32 processor" width="400" />
+  <img src="doc/misc/microrv32.jpg" alt="MicroRV32 processor" width="420" />
 </p>
 
-## Table of contents
+## Contents
 
-- [Key features](#key-features)
+- [Overview and key features](#overview-and-key-features)
+- [Processor architecture](#processor-architecture)
 - [Repository structure](#repository-structure)
 - [Getting started](#getting-started)
 - [Configuration](#configuration)
@@ -20,21 +22,26 @@
 - [Documentation](#documentation)
 - [License and acknowledgements](#license-and-acknowledgements)
 
-## Key features
+## Overview and key features
 
-| Area | Description |
+| Feature | Description |
 |---|---|
-| ISA | RV32IM, user-level specification v2.2; 45 instructions (37 base integer and 8 multiply/divide) |
-| Pipeline | Five stages: Fetch, Decode, Execute, Memory Access, and Writeback; single-issue and in-order |
+| Instruction set | RV32IM, user-level specification v2.2; 45 instructions (37 base integer and 8 multiply/divide) |
+| Pipeline | Five stages: Fetch, Decode, Execute, Memory Access, and Writeback |
+| Issue and execution | Single-issue, in-order execution |
 | Memory interface | Harvard architecture with separate instruction and data buses |
-| Branch prediction | Static prediction or dynamic GShare prediction, with an optional Return Address Stack (RAS) |
+| Branch prediction | Static prediction or dynamic GShare prediction, with optional Return Address Stack (RAS) |
 | Multiplier | 32-bit radix-4 Booth multiplier (16 cycles), or FPGA DSP-based multiplier (3 cycles) |
 | Divider | 32-bit non-restoring divider (32 cycles) |
 | Cache | No on-core cache; external cache integration is possible |
 | Privilege and interrupts | Not implemented; intended for bare-metal embedded applications |
 
+## Processor architecture
+
+The processor uses a five-stage pipeline consisting of Fetch, Decode, Execute, Memory Access, and Writeback. The block diagram below provides a high-level view of the MicroRV32 core.
+
 <p align="center">
-  <img src="doc/misc/microrv32_block_diagram.png" alt="MicroRV32 CPU block diagram" width="760" />
+  <img src="doc/misc/microrv32_block_diagram.jpeg" alt="MicroRV32 processor block diagram" width="820" />
 </p>
 
 ## Repository structure
@@ -88,7 +95,7 @@ make listasm
 # Assemble an example, generate memories, and compile the design
 make build ASM=01_test_regfile.s ISZ=8192 DSZ=4096
 
-# Run RTL simulation (waveform/log output depends on the selected options)
+# Run RTL simulation
 make sim GUI=0
 
 # Run the assembly regression suite
@@ -163,9 +170,13 @@ The repository includes several verification and software-testing resources:
 
 The bundled **`urvasm`** assembler supports all 45 RV32IM instructions and 16 pseudo-instructions. It is used to assemble the example programs included in the repository.
 
+<p align="center">
+  <img src="doc/misc/testing_env.jpeg" alt="MicroRV32 FPGA testing environment" width="760" />
+</p>
+
 ## FPGA implementation results
 
-The figures below are the reported results for **MicroRV32 Core v1.1** targeting the Artix-7 device `xc7a35tcpg236-1`, using balanced synthesis with hierarchy and equivalent registers kept.
+The following figures are the reported results for **MicroRV32 Core v1.1**, targeting the Artix-7 device `xc7a35tcpg236-1`, using balanced synthesis with hierarchy and equivalent registers kept.
 
 | Configuration | LUTs | Flip-flops | BRAMs | DSPs | CoreMark/MHz | DMIPS/MHz | Fmax (MHz) |
 |---|---:|---:|---:|---:|---:|---:|---:|
@@ -195,13 +206,21 @@ Detailed reports:
 
 ## Documentation
 
-| Document | Description |
+| Resource | Description |
 |---|---|
 | [`doc/build_notes.txt`](doc/build_notes.txt) | Toolchain requirements and build, simulation, and synthesis instructions |
 | [`doc/repo_layout.md`](doc/repo_layout.md) | Annotated repository tree and script reference |
 | [`doc/Programming_MicroRV32_with_urvFlash.pdf`](doc/Programming_MicroRV32_with_urvFlash.pdf) | `urvFlash` programming guide |
 | [`doc/riscv/riscv-spec-v2.2.pdf`](doc/riscv/riscv-spec-v2.2.pdf) | RISC-V ISA specification v2.2 |
 | [`CHANGELOG.md`](CHANGELOG.md) | Project release history |
+
+### Programming with urvFlash
+
+`urvFlash` is the project's UART-based program-flashing utility. Refer to the programming guide for the supported workflow and setup details.
+
+<p align="center">
+  <img src="doc/misc/programming_with_urvFlash.jpeg" alt="Programming MicroRV32 using urvFlash" width="760" />
+</p>
 
 ## License and acknowledgements
 
@@ -215,4 +234,4 @@ CoreMark® is a registered trademark of EEMBC.
 
 ---
 
-**README maintained/customized by SharanyaS.** Please preserve all upstream notices and license terms when redistributing or modifying the project.
+**README maintained and customized by SharanyaS.** Please preserve all upstream notices and license terms when redistributing or modifying the project.
